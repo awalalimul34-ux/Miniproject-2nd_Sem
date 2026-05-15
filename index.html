@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Habit Tracker</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body{
+      background:#f4f7fb;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      padding:40px 20px;
+    }
+
+    .container{
+      width:100%;
+      max-width:500px;
+      background:white;
+      padding:25px;
+      border-radius:16px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:20px;
+      color:#333;
+    }
+
+    .input-section{
+      display:flex;
+      gap:10px;
+      margin-bottom:20px;
+    }
+
+    .input-section input{
+      flex:1;
+      padding:12px;
+      border:2px solid #ddd;
+      border-radius:10px;
+      font-size:16px;
+    }
+
+    .input-section button{
+      padding:12px 18px;
+      border:none;
+      background:#4CAF50;
+      color:white;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:16px;
+      transition:0.3s;
+    }
+
+    .input-section button:hover{
+      background:#45a049;
+    }
+
+    .habit-list{
+      list-style:none;
+    }
+
+    .habit-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      background:#f9f9f9;
+      padding:14px;
+      border-radius:12px;
+      margin-bottom:12px;
+      transition:0.3s;
+    }
+
+    .habit-item.completed{
+      background:#dff5e1;
+    }
+
+    .habit-left{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .habit-left input{
+      width:20px;
+      height:20px;
+      cursor:pointer;
+    }
+
+    .habit-name{
+      font-size:17px;
+      color:#333;
+    }
+
+    .completed .habit-name{
+      text-decoration:line-through;
+      color:#777;
+    }
+
+    .delete-btn{
+      border:none;
+      background:#ff4d4d;
+      color:white;
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .delete-btn:hover{
+      background:#e63939;
+    }
+
+    .stats{
+      margin-top:20px;
+      text-align:center;
+      font-weight:bold;
+      color:#444;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>Habit Tracker</h1>
+
+    <div class="input-section">
+      <input type="text" id="habitInput" placeholder="Enter a habit..." />
+      <button onclick="addHabit()">Add</button>
+    </div>
+
+    <ul class="habit-list" id="habitList"></ul>
+
+    <div class="stats" id="stats">
+      Completed: 0 / 0
+    </div>
+  </div>
+
+  <script>
+    let habits = JSON.parse(localStorage.getItem("habits")) || [];
+
+    function saveHabits() {
+      localStorage.setItem("habits", JSON.stringify(habits));
+    }
+
+    function renderHabits() {
+      const habitList = document.getElementById("habitList");
+      const stats = document.getElementById("stats");
+
+      habitList.innerHTML = "";
+
+      habits.forEach((habit, index) => {
+        const li = document.createElement("li");
+        li.className = habit.completed
+          ? "habit-item completed"
+          : "habit-item";
+
+        li.innerHTML = `
+          <div class="habit-left">
+            <input type="checkbox"
+              ${habit.completed ? "checked" : ""}
+              onchange="toggleHabit(${index})"
+            />
+
+            <span class="habit-name">${habit.name}</span>
+          </div>
+
+          <button class="delete-btn"
+            onclick="deleteHabit(${index})">
+            Delete
+          </button>
+        `;
+
+        habitList.appendChild(li);
+      });
+
+      const completedCount = habits.filter(h => h.completed).length;
+
+      stats.innerText = `Completed: ${completedCount} / ${habits.length}`;
+    }
+
+    function addHabit() {
+      const input = document.getElementById("habitInput");
+      const habitName = input.value.trim();
+
+      if (habitName === "") {
+        alert("Please enter a habit!");
+        return;
+      }
+
+      habits.push({
+        name: habitName,
+        completed: false
+      });
+
+      input.value = "";
+
+      saveHabits();
+      renderHabits();
+    }
+
+    function toggleHabit(index) {
+      habits[index].completed = !habits[index].completed;
+
+      saveHabits();
+      renderHabits();
+    }
+
+    function deleteHabit(index) {
+      habits.splice(index, 1);
+
+      saveHabits();
+      renderHabits();
+    }
+
+    renderHabits();
+  </script>
+
+</body>
+</html>
